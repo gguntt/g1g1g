@@ -1,0 +1,9 @@
+PASS tools, comparison, collapse 1280
+PASS combine and JPG/ZIP/video outputs 1280
+PASS full UI flow { width: 1280, height: 800 }
+PASS tools, comparison, collapse 390
+PASS combine and JPG/ZIP/video outputs 390
+PASS full UI flow { width: 390, height: 844 }
+PASS tools, comparison, collapse 375
+PASS combine and JPG/ZIP/video outputs 375
+PASS full UI flow { width: 375, height: 667 }

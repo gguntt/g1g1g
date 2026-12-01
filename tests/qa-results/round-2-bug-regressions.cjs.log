@@ -1,0 +1,4 @@
+PASS video failure recovery empty-mp4
+PASS video failure recovery empty-all
+PASS video failure recovery encoder-error
+PASS collapse, reopen, live preview, apply

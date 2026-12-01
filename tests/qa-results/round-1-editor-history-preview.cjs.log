@@ -1,0 +1,7 @@
+PASS resize preview, settings restore, history branch
+PASS crop handles, movement, ratio, sample filename and re-edit
+PASS rotation, reverse, downsizing, JPG and cut live previews
+PASS per-tool settings and non-cumulative speed re-apply
+PASS crop preview/export pixel equality
+PASS mobile layout and touch cropping
+ALL HISTORY/PREVIEW CHECKS PASSED

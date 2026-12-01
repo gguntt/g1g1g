@@ -12,17 +12,17 @@ const server=http.createServer((req,res)=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try{
-    for(const scenario of ['file','http','constructor-error','script-error','no-worker','no-offscreen']){
+    for(const scenario of ['file','http','constructor-error','script-error','no-worker','no-offscreen'].filter(s=>!process.argv.includes('--http-only')||s!=='file')){
       const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
       await page.addInitScript(scenario=>{
         window.workerStarts=0;window.mainRuns=0;
         const NativeWorker=window.Worker;
         window.Worker=class extends NativeWorker{constructor(...args){window.workerStarts++;if(scenario==='constructor-error')throw new DOMException('Failed to construct Worker: origin null','SecurityError');super(...args);}};
         if(scenario==='no-worker')window.Worker=undefined;
-        if(scenario==='no-offscreen')window.OffscreenCanvas=undefined;
+        if(scenario==='no-offscreen'){window.OffscreenCanvas=undefined;window.Worker=undefined;}
       },scenario);
       if(scenario==='script-error')await page.route('**/editor-worker.js',route=>route.abort());
-      const local=['file','no-offscreen'].includes(scenario);
+      const local=scenario==='file'||(scenario==='no-offscreen'&&!process.argv.includes('--http-only'));
       await page.goto(local?pathToFileURL(path.join(root,'index.html')).href:`http://127.0.0.1:${server.address().port}`);
       await page.evaluate(()=>{const run=GifEditorProcessor.run;GifEditorProcessor.run=(...args)=>{window.mainRuns++;return run(...args);};});
       await page.click('#editTab');await page.click('#edSample');

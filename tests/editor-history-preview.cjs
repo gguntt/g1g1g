@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..');
   try {
     const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto(pathToFileURL(path.join(root,'index.html')).href);
+    await page.goto(process.env.QA_URL||pathToFileURL(path.join(root,'index.html')).href);
     const idle=()=>page.waitForFunction(()=>document.querySelector('#editor').getAttribute('aria-busy')==='false');
     const tool=name=>page.locator('.ed-grid').getByRole('button',{name,exact:true}).click();
     const apply=async()=>{await page.getByRole('button',{name:'Apply',exact:true}).click();await idle();assert.equal(await page.locator('#edStatus.error').count(),0);};

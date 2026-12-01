@@ -1,0 +1,28 @@
+SAMPLE STATUS 이 업로드 방식에서는 원래 폴더를 알 수 없어요. 저장할 때 위치를 선택해 주세요.
+PASS Resize Resized_sample.gif | 33.3 KB | 120×80 | 24 장면 | 1.68초
+PASS Crop Cropped_sample.gif | 48.9 KB | 240×160 | 24 장면 | 1.68초
+PASS Downsizing Downsized_sample.gif | 12.5 KB | 168×112 | 12 장면 | 1.68초
+PASS Rotate Rotated_sample.gif | 48.7 KB | 160×240 | 24 장면 | 1.68초
+PASS Optimize Optimized_sample.gif | 48.9 KB | 240×160 | 24 장면 | 1.68초
+PASS Reverse Reversed_sample.gif | 48.9 KB | 240×160 | 24 장면 | 1.68초
+PASS Speed Speed_sample.gif | 48.9 KB | 240×160 | 24 장면 | 0.96초
+PASS Cut Cut_sample.gif | 12.2 KB | 240×160 | 6 장면 | 0.42초
+PASS mobile { width: 390, height: 844 }
+PASS mobile { width: 375, height: 667 }
+PASS format jpg
+PASS format zip
+PASS format mp4
+PASS download fallback sample_ed.mp4
+PASS WebM fallback
+PASS frame checks {
+  reverse: true,
+  cut: true,
+  down: true,
+  speed: true,
+  disposal: true,
+  transparency: true,
+  optimize: true
+}
+PASS maker to editor
+PASS mobile settings fit
+ALL CHECKS PASSED

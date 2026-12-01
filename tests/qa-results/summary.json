@@ -1,0 +1,65 @@
+{
+  "scope": "HTTP; desktop and emulated mobile; native picker boundaries injected; file:// excluded",
+  "results": [
+    {
+      "round": 1,
+      "script": "editor-smoke.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 1,
+      "script": "editor-combine.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 1,
+      "script": "editor-history-preview.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 1,
+      "script": "editor-fallback.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 1,
+      "script": "bug-regressions.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 1,
+      "script": "full-flow.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 2,
+      "script": "editor-smoke.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 2,
+      "script": "editor-combine.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 2,
+      "script": "editor-history-preview.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 2,
+      "script": "editor-fallback.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 2,
+      "script": "bug-regressions.cjs",
+      "exitCode": 0
+    },
+    {
+      "round": 2,
+      "script": "full-flow.cjs",
+      "exitCode": 0
+    }
+  ]
+}

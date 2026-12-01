@@ -1,0 +1,5 @@
+PASS clips independent from history, both input slots, swap, preview and restore
+PASS sequence/side pixels, padding, dimensions, duration and repeat
+PASS mobile layout, save success timing, cancellation/failure and all modal actions
+PASS drag/drop isolation, new-upload/reload reset, uniform ten-tool grid and honest download fallback
+ALL COMBINE CHECKS PASSED

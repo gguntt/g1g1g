@@ -107,7 +107,7 @@
         if(item.title==='Cut GIF'){const keep=text('button','보관함에 담기');keep.onclick=()=>keepClip(item);actions.append(keep);}
         body.append(actions);if(item.note)body.append(text('p',item.note,'ed-result-note'));
       }
-      head.onclick=()=>{host.querySelectorAll('.ed-panel').forEach(p=>{const open=p===panel;p.dataset.open=String(open);const b=p.querySelector('.ed-panel-title');b.setAttribute('aria-expanded',open);b.textContent=(open?'−':'+')+b.textContent.slice(1);});};panel.append(head,body);host.append(panel);
+      head.onclick=()=>{const expand=panel.dataset.open!=='true';host.querySelectorAll('.ed-panel').forEach(p=>{const open=p===panel&&expand;p.dataset.open=String(open);const b=p.querySelector('.ed-panel-title');b.setAttribute('aria-expanded',open);b.textContent=(open?'−':'+')+b.textContent.slice(1);});if(E.tool){if(expand)startPreview(E.tool==='Crop');else stopPreview();}};panel.append(head,body);host.append(panel);
     });
   }
   function stopPreview(){E.preview?.destroy();E.preview=null;}
@@ -372,15 +372,51 @@
     else if(format==='zip'){const entries=[];for(let i=0;i<model.frames.length;i++){entries.push({name:`${E.base}_${String(i+1).padStart(4,'0')}.jpg`,data:new Uint8Array(await (await jpeg(model.frames[i])).arrayBuffer())});progress((i+1)/model.frames.length*100);}blob=buildZip(entries);preview=url(await jpeg(model.frames[0]));}
     else {
       if(!window.MediaRecorder)throw Error('이 브라우저는 동영상 저장을 지원하지 않아요. JPG 또는 ZIP을 선택해 주세요.');
-      const mime=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-      if(!mime)throw Error('동영상 인코딩을 지원하지 않아요. JPG 또는 ZIP을 선택해 주세요.');
-      type=mime.startsWith('video/mp4')?'mp4':'webm';if(type==='webm')note='이 브라우저는 MP4 인코딩을 지원하지 않아 WebM으로 저장했어요.';
-      const c=document.createElement('canvas');c.width=model.w;c.height=model.h;const x=c.getContext('2d'),stream=c.captureStream(60),parts=[];const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});
-      const done=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};recorder.onstop=()=>resolve(new Blob(parts,{type:mime.split(';')[0]}));recorder.onerror=()=>reject(Error('동영상 변환 중 오류가 발생했어요.'));});
-      let hidden=false;const visibility=()=>{if(document.hidden)hidden=true;};document.addEventListener('visibilitychange',visibility);
-      try{for(let i=0;i<model.frames.length;i++){if(document.hidden||hidden)throw Error('정확한 동영상 저장을 위해 이 화면을 연 상태로 다시 변환해 주세요.');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(canvasFrame(model.frames[i]),0,0);if(i===0)recorder.start();await new Promise(r=>setTimeout(r,model.frames[i].delay));progress((i+1)/model.frames.length*100);}recorder.stop();blob=await done;}finally{if(recorder.state!=='inactive')recorder.stop();stream.getTracks().forEach(t=>t.stop());document.removeEventListener('visibilitychange',visibility);}
+      const mimes=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].filter(t=>MediaRecorder.isTypeSupported(t));
+      for(const mime of mimes){
+        try{blob=await recordVideo(model,mime);type=mime.startsWith('video/mp4')?'mp4':'webm';break;}
+        catch(error){if(error.message.startsWith('정확한 동영상'))throw error;}
+      }
+      if(!blob)throw Error('동영상 인코딩을 지원하지 않아요. JPG 또는 ZIP을 선택해 주세요.');
+      if(type==='webm')note='이 브라우저는 MP4 인코딩을 지원하지 않아 WebM으로 저장했어요.';
     }
     return {blob,type,model:format==='jpg'?{...model,frames:[model.frames[0]]}:model,url:url(blob),preview,name:`Converted_${E.base}.${type}`,title:`Converted ${type.toUpperCase()}`,note};
+  }
+  async function recordVideo(model,mime){
+    const c=document.createElement('canvas');c.width=model.w;c.height=model.h;
+    const x=c.getContext('2d'),stream=c.captureStream(60),track=stream.getVideoTracks()[0],parts=[];
+    let recorder,timer,hidden=document.hidden,recordingError;
+    const visibility=()=>{if(document.hidden)hidden=true;};
+    document.addEventListener('visibilitychange',visibility);
+    try{
+      recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});
+      // Resolve on errors too, so an early encoder error cannot become an
+      // unhandled rejection while the frame loop is still running.
+      const done=new Promise(resolve=>{
+        recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
+        recorder.onstop=resolve;
+        recorder.onerror=()=>{recordingError=true;resolve();};
+        timer=setTimeout(()=>{recordingError=true;resolve();},duration(model)+15000);
+      });
+      recorder.start();
+      for(let i=0;i<model.frames.length;i++){
+        if(hidden)throw Error('정확한 동영상 저장을 위해 이 화면을 연 상태로 다시 변환해 주세요.');
+        if(recordingError)throw Error('동영상 변환 중 오류가 발생했어요.');
+        x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(canvasFrame(model.frames[i]),0,0);
+        track.requestFrame?.();
+        await new Promise(resolve=>setTimeout(resolve,model.frames[i].delay));
+        progress((i+1)/model.frames.length*99);
+      }
+      if(recorder.state!=='inactive')recorder.stop();
+      await done;
+      const result=new Blob(parts,{type:mime.split(';')[0]});
+      if(recordingError||!result.size)throw Error('동영상 변환 중 오류가 발생했어요.');
+      progress(100);return result;
+    }finally{
+      clearTimeout(timer);
+      if(recorder&&recorder.state!=='inactive')recorder.stop();
+      stream.getTracks().forEach(t=>t.stop());document.removeEventListener('visibilitychange',visibility);
+    }
   }
   async function save(item,name){
     if(E.saving)return;E.saving=true;$('#editorSave').disabled=true;let writer;

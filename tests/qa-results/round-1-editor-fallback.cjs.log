@@ -1,0 +1,5 @@
+PASS http { worker: 4, main: 0 }
+PASS constructor-error { worker: 1, main: 4 }
+PASS script-error { worker: 1, main: 4 }
+PASS no-worker { worker: 0, main: 4 }
+PASS no-offscreen { worker: 0, main: 4 }
